@@ -1,0 +1,20 @@
+DriveDock (formerly MacMount) bundles the following third-party software in
+its installers. Their source code is not part of this repository.
+
+rclone
+  https://rclone.org - https://github.com/rclone/rclone
+  Copyright (c) 2012 Nick Craig-Wood and contributors
+  MIT License: https://github.com/rclone/rclone/blob/master/COPYING
+  Used as the engine that talks to every storage service and serves the
+  mounted drives.
+
+WinFsp (Windows installer only)
+  https://winfsp.dev - https://github.com/winfsp/winfsp
+  Copyright (C) Bill Zissimopoulos
+  GPLv3 with the WinFsp FLOSS exception:
+  https://github.com/winfsp/winfsp/blob/master/License.txt
+  The unmodified WinFsp installer is shipped so that DriveDock can offer to
+  install it; WinFsp lets Windows show the mounted storage as drive letters.
+
+Electron
+  https://www.electronjs.org - MIT License

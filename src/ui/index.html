@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Connessioni</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="titlebar"><span class="title">Connessioni</span></header>
+
+<div class="layout">
+  <aside class="side">
+    <ul class="conn-list" id="connList"></ul>
+    <div class="side-foot">
+      <button id="addBtn" title="Nuova connessione" aria-label="Nuova connessione">
+        <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg>
+      </button>
+      <span class="sep"></span>
+      <button id="delBtn" title="Elimina connessione" aria-label="Elimina connessione" disabled>
+        <svg viewBox="0 0 16 16"><path d="M3 8h10" /></svg>
+      </button>
+      <span class="sep"></span>
+    </div>
+  </aside>
+
+  <main class="panel" id="panel"></main>
+</div>
+
+<div class="auth" id="auth" hidden>
+  <div class="auth-box">
+    <div class="spinner"></div>
+    <h2 id="authTitle">Completa l'accesso nel browser</h2>
+    <p id="authText">Si è aperta una pagina del browser: accedi e consenti l'accesso. Poi torna qui.</p>
+    <div class="auth-actions">
+      <button class="btn primary" id="authReopen" hidden>Apri di nuovo la pagina di accesso</button>
+      <button class="btn" id="authCancel">Annulla</button>
+    </div>
+    <p class="auth-hint" id="authHint" hidden>Dopo "Consenti" il browser deve mostrare <b>"Success! All done"</b>. Se vedi un errore di Google, controlla di essere tra gli utenti di prova del progetto.</p>
+  </div>
+</div>
+
+<script src="icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

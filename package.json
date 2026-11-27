@@ -1,0 +1,75 @@
+{
+  "name": "drivedock",
+  "version": "1.2.0",
+  "description": "Mount cloud storage, NAS and servers as local drives on macOS and Windows",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/migrate.js && node test/engine.js",
+    "dist": "scripts/dist.sh",
+    "dist:win": "electron-builder --win nsis --x64"
+  },
+  "author": "V-for-V",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^44.7.1",
+    "electron-builder": "^26.15.3"
+  },
+  "productName": "DriveDock",
+  "build": {
+    "appId": "local.drivedock",
+    "productName": "DriveDock",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.utilities",
+      "target": "dir",
+      "icon": "build/icon.png",
+      "identity": null,
+      "extendInfo": {
+        "LSUIElement": false,
+        "NSAppleEventsUsageDescription": "DriveDock apre i dischi nel Finder."
+      },
+      "extraResources": [
+        {
+          "from": "bin/rclone",
+          "to": "bin/rclone"
+        }
+      ]
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "extraResources": [
+        {
+          "from": "bin/win/rclone.exe",
+          "to": "bin/rclone.exe"
+        },
+        {
+          "from": "bin/win/winfsp-2.1.25156.msi",
+          "to": "bin/winfsp.msi"
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "DriveDock",
+      "artifactName": "DriveDock-Setup-${version}-x64.${ext}",
+      "language": "1040"
+    }
+  }
+}
