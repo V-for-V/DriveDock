@@ -1,6 +1,6 @@
 {
   "name": "drivedock",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Mount cloud storage, NAS and servers as local drives on macOS and Windows",
   "main": "src/main.js",
   "scripts": {

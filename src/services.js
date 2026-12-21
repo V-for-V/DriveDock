@@ -9,15 +9,45 @@ function webdavUrl(v) {
   if (!url) return url;
   if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
   url = url.replace(/\/+$/, '');
-  const user = encodeURIComponent(String(v.user || '').trim());
+  // ncUser è l'ID interno di Nextcloud, che può essere diverso dal nome di login (es. l'email)
+  const user = encodeURIComponent(String(v.ncUser || v.user || '').trim());
   if (v.vendor === 'nextcloud' && !/\/remote\.php\/dav\/files\//.test(url)) {
     // Accetta anche l'indirizzo vecchio .../remote.php/webdav
-    const base = url.replace(/\/remote\.php(\/(web)?dav)?$/, '');
+    const base = nextcloudBase(url);
     if (user) url = `${base}/remote.php/dav/files/${user}`;
   } else if (v.vendor === 'owncloud' && !/\/remote\.php\//.test(url)) {
     url = `${url}/remote.php/webdav`;
   }
   return url;
+}
+
+const nextcloudBase = (url) => url.replace(/\/remote\.php(\/(web)?dav)?$/, '');
+
+// Chiede a Nextcloud l'ID dell'utente con cui si accede (una sola richiesta, così un errore
+// non moltiplica i tentativi falliti che fanno scattare la protezione anti-forzatura).
+// Restituisce null se il server non risponde come Nextcloud: si usa allora il nome di login.
+async function nextcloudUserId(v) {
+  let url = String(v.url || '').trim();
+  if (!url || !v.user || !v.pass || /\/remote\.php\/dav\/files\//.test(url)) return null;
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  const base = nextcloudBase(url.replace(/\/+$/, ''));
+  let r;
+  try {
+    r = await fetch(`${base}/ocs/v2.php/cloud/user?format=json`, {
+      headers: { 'OCS-APIRequest': 'true', Accept: 'application/json', Authorization: 'Basic ' + Buffer.from(`${v.user}:${v.pass}`).toString('base64') },
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch {
+    return null;
+  }
+  if (r.status === 429) throw new Error('429 Too Many Requests');
+  if (r.status === 401) throw new Error('nextcloud login failed: 401');
+  if (!r.ok) return null;
+  try {
+    return (await r.json())?.ocs?.data?.id || null;
+  } catch {
+    return null;
+  }
 }
 
 const oauthFields = (extra = []) => [...extra, ROOT_FIELD];
@@ -242,4 +272,4 @@ function publicServices() {
   return SERVICES.map((s) => ({ id: s.id, label: s.label, group: s.group, oauth: !!s.oauth, fields: s.fields }));
 }
 
-module.exports = { SERVICES, byId, publicServices, webdavUrl };
+module.exports = { SERVICES, byId, publicServices, webdavUrl, nextcloudUserId };

@@ -4,7 +4,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { Rclone, winfspInstalled, installWinfsp, usedDriveLetters, IS_WIN } = require('./rclone');
-const { byId, publicServices } = require('./services');
+const { byId, publicServices, nextcloudUserId } = require('./services');
 const { migrateFromMacMount: migrate } = require('./migrate');
 
 app.setName('DriveDock');
@@ -111,6 +111,16 @@ async function saveConn(data) {
   const prev = find(id);
   const values = { ...data.values };
   for (const f of svc.fields) if (typeof values[f.key] === 'string') values[f.key] = values[f.key].trim();
+  // Nextcloud: il percorso WebDAV usa l'ID utente, che con il login via email è spesso diverso
+  if (svc.id === 'webdav' && values.vendor === 'nextcloud') {
+    try {
+      if (values.pass) values.ncUser = (await nextcloudUserId(values)) || '';
+      else if (prev?.values.user === values.user) values.ncUser = prev.values.ncUser || '';
+      else values.ncUser = '';
+    } catch (e) {
+      return { ok: false, error: friendly(e.message) };
+    }
+  }
   const { type, params, secrets } = svc.toRclone(values);
   const root = (values.root || '').replace(/^\/+|\/+$/g, '');
 
@@ -177,6 +187,8 @@ function friendly(msg) {
   msg = msg.replace(/^Failed to create file system for "[^"]*":\s*/i, '');
   if (/nextcloud chunked uploads require/i.test(msg)) return 'Per Nextcloud serve anche il nome utente, oppure incolla l\'indirizzo WebDAV completo che trovi in Nextcloud → File → Impostazioni → WebDAV.';
   if (/404|not found/i.test(msg) && /dav\/files/.test(msg)) return 'Percorso WebDAV non trovato: se accedi con l\'email, incolla l\'indirizzo WebDAV completo da Nextcloud → File → Impostazioni → WebDAV.';
+  if (/429|too many requests|toomanyrequests/i.test(msg)) return 'Il server ha bloccato per qualche minuto i tentativi di accesso, dopo troppi errori (protezione anti-forzatura). Aspetta 5-10 minuti e riprova. Se l\'account ha la verifica in due passaggi, serve una "password per app" creata in Nextcloud → Impostazioni personali → Sicurezza.';
+  if (/nextcloud login failed/i.test(msg)) return 'Accesso negato da Nextcloud: controlla utente e password. Se l\'account ha la verifica in due passaggi o accedi con SSO, crea una "password per app" in Nextcloud → Impostazioni personali → Sicurezza e usa quella.';
   if (/couldn't connect|connection refused|no such host|dial tcp/i.test(msg)) return `Impossibile raggiungere il server: ${msg}`;
   if (/401|403|auth|password|permission denied|login/i.test(msg)) return `Accesso negato: controlla utente e password (${msg})`;
   if (/directory not found|not found|404/i.test(msg)) return `Cartella remota non trovata (${msg})`;

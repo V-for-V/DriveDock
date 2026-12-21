@@ -197,7 +197,8 @@ class Rclone extends EventEmitter {
 
   // Verifica credenziali e percorso elencando la cartella remota.
   async test(name, root) {
-    await this.run(['lsf', `${name}:${root || ''}`, '--max-depth', '1', '--dirs-only'], { timeout: 45000 });
+    // Un solo tentativo: con credenziali sbagliate i retry di rclone fanno scattare i blocchi anti-forzatura
+    await this.run(['lsf', `${name}:${root || ''}`, '--max-depth', '1', '--dirs-only', '--retries', '1', '--low-level-retries', '1'], { timeout: 45000 });
   }
 
   // ------------------------------------------------------------------ montaggio
